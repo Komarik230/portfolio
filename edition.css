@@ -159,3 +159,12 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.6;font-size:clamp(
  .sort-extra{gap:8px 18px}.sort-extra .picker{flex:1 0 210px}.sort-extra .picker select,#econ{font-size:16px}
 }
 @media(prefers-reduced-motion:reduce){*,*::after,*::before{transition:none!important;scroll-behavior:auto!important}}
+
+.sel-aurora .artwork{background:#0b1423}
+.sel-arctic .artwork,.work[data-open="arctic"] .visual{
+ background:radial-gradient(ellipse at 74% 14%,#657297 0%,transparent 51%),radial-gradient(ellipse at 16% 85%,#503952 0%,transparent 47%),linear-gradient(155deg,#302b54,#171b34)
+}
+.sel-arctic .artwork img,.work[data-open="arctic"] .visual img{width:96%;height:100%;inset:0 2%;object-fit:contain;transform:translateY(3%)}
+.sel-arctic .artwork:before,.work[data-open="arctic"] .visual:before{content:"";position:absolute;z-index:1;top:2%;left:1%;width:52%;aspect-ratio:569/181;background:url("arctic-key.svg") center/contain no-repeat;pointer-events:none}
+.work[data-open="arctic"] .visual:before{width:55%}
+@media(max-width:720px){.work[data-open="arctic"] .visual:before{width:62%}}

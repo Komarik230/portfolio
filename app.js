@@ -4,7 +4,7 @@ const $$ = s => [...document.querySelectorAll(s)];
 const icon = name => '<svg aria-hidden="true"><use href="#'+name+'"/></svg>';
 const esc = s => String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
 const fold = s => s.toLowerCase().replace(/ё/g,'е').replace(/[^а-яa-z0-9]+/g,' ').trim();
-const agencies=['РИА Новости','РИА Недвижимость','ПРАЙМ','НСД','Sputnik'];
+const agencies=['РИА Новости','РИА Недвижимость','ПРАЙМ','На самом деле','Sputnik'];
 const agency='Россия сегодня';
 const groups=[
  ['Бренды и редакции',['СберИндекс','ПОРА считать','Додо Пицца',agency,...agencies,'GoArctic','Ведомости']],
@@ -12,14 +12,15 @@ const groups=[
 ];
 const formats=['Инфографика','Интерактивы','Исследования','Статьи','Видео','Печать'];
 const single={'Интерактивы':'Интерактив','Исследования':'Исследование','Статьи':'Статья','Печать':'Журнал'};
-const mats={'СберИндекс':'#161619','ПОРА считать':'#d7e5f4','НСД':'#d9e8d8','ПРАЙМ':'#dce4f1','РИА Новости':'#dfedeb','РИА Недвижимость':'#efe7d9','Sputnik':'#d9dfef','Яндекс Лицей':'#d0d5df','Авторские проекты':'#eedfe6','Instagram*':'#dcd8e9','TikTok':'#ebded5','The Pudding Cup':'#e6d9cd'};
+const mats={'СберИндекс':'#161619','ПОРА считать':'#d7e5f4','На самом деле':'#d9e8d8','ПРАЙМ':'#dce4f1','РИА Новости':'#dfedeb','РИА Недвижимость':'#efe7d9','Sputnik':'#d9dfef','Яндекс Лицей':'#d0d5df','Авторские проекты':'#eedfe6','Instagram*':'#dcd8e9','TikTok':'#ebded5','The Pudding Cup':'#e6d9cd'};
 const specials={sky:'#171d22',science:'#09090a',shift:'#dcccf4',magazine:'#f2d9e3',arctic:'#352d55',aurora:'#101b2c',postcard:'#26252c',coffee:'#c6d6c6',advent:'#0d3635',dodo:'#e3eafa','moscow-towers':'#dedcca',rassvet:'#262934'};
 const catalogue=new Map(WORKS.map(a=>[a.id,a]));
-for (const a of WORKS) a.terms=fold([a.title,a.brand,a.type,a.desc,agencies.includes(a.brand)?'МИА Россия сегодня':'',a.brand==='НСД'?'На самом деле':'',a.brand==='Sputnik'?'спутник':'',a.id==='shift'?'калькулятор':a.id==='dodo'?'dodo pizza':''].join(' '));
+for (const a of WORKS) a.terms=fold([a.title,a.brand,a.type,a.desc,agencies.includes(a.brand)?'МИА Россия сегодня':'',a.brand==='На самом деле'?'нсд':'',a.brand==='Sputnik'?'спутник':'',a.id==='shift'?'калькулятор':a.id==='dodo'?'dodo pizza':''].join(' '));
 const params=new URLSearchParams(location.search);
 const kinds={maps:'Карты',chart:'Статистические графики',diagram:'Схемы и иллюстрации',interactive:'Интерактивные истории',dashboard:'Дашборды',game:'Игры',video:'Видео',print:'Печатные издания',text:'Статьи',analysis:'Исследования'};
 let kind=Object.hasOwn(kinds,params.get('viz'))?params.get('viz'):'',economy=params.get('theme')==='econ';
 let brand=params.get('brand')||'',format=params.get('format')||'',query=(params.get('q')||'').slice(0,100),list=params.get('view')==='list';
+if(fold(brand)==='нсд')brand='На самом деле';
 if(!groups.some(([,g])=>g.includes(brand)))brand='';
 if(!formats.includes(format))format='';
 let limit=Math.max(12,Math.min(WORKS.length,Number(params.get('limit'))||12));
@@ -50,7 +51,7 @@ function metric(a){
 function tile(a){
   const many=!a.views&&a.images.length>1&&a.ratio<.94;
   const cls=many?'sequence '+(a.id==='magazine'?'book':''):a.ratio>1.3&&a.ratio<1.88?'land':a.ratio>1.9?'':'poster';
-  const visual=a.images.slice(0,many?2:1).map((src,i)=>'<img src="'+src+'.webp" loading="lazy" decoding="async" alt="">').join('');
+  const visual=a.id==='arctic'?'<img src="arctic-map.svg" loading="lazy" decoding="async" alt="">':a.images.slice(0,many?2:1).map((src,i)=>'<img src="'+src+'.webp" loading="lazy" decoding="async" alt="">').join('');
   const meta=a.views?metric(a):'<i>·</i><span class="result-format">'+label(a)+'</span>';
   return '<a class="work" href="'+projectURL(a.id)+'" data-open="'+a.id+'"><div class="visual '+cls+'" style="--mat:'+(specials[a.id]||mats[a.brand]||'#e4e0e6')+'">'+visual+'</div><div class="eyebrow">'+esc(a.brand)+meta+'</div><h3>'+esc(a.title)+'</h3></a>';
 }
@@ -134,7 +135,7 @@ function display(a){
   $('#sources').innerHTML=a.links.map(([text,url])=>a.pages
     ?'<a href="'+esc(url)+'" download="'+esc(url)+'">'+esc(text)+'<span>9,8 МБ '+icon('download')+'</span></a>'
     :'<a href="'+esc(url)+'" target="_blank" rel="noopener">'+esc(text)+icon('out')+'</a>').join('');
-  const selection=['spief-locals','shift','sky','magazine','arctic','dodo'];
+  const selection=['spief-locals','shift','sky','aurora','magazine','arctic'];
   if(a.id!=='coffee-lab')$('#sources').insertAdjacentHTML('beforeend','<a class="go-case" href="'+projectURL(a.id)+'">'+(a.pages?'Читать журнал и смотреть развороты':a.views?'Видео и источники':selection.includes(a.id)?'Как я работала над проектом':'Страница работы')+icon('arrow')+'</a>');
   $('#footnote').hidden=a.brand!=='Instagram*';
   $('#footnote').textContent=$('footer small').textContent;
