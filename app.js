@@ -17,6 +17,8 @@ const specials={sky:'#171d22',science:'#09090a',shift:'#dcccf4',magazine:'#f2d9e
 const catalogue=new Map(WORKS.map(a=>[a.id,a]));
 for (const a of WORKS) a.terms=fold([a.title,a.brand,a.type,a.desc,agencies.includes(a.brand)?'МИА Россия сегодня':'',a.brand==='НСД'?'На самом деле':'',a.brand==='Sputnik'?'спутник':'',a.id==='shift'?'калькулятор':a.id==='dodo'?'dodo pizza':''].join(' '));
 const params=new URLSearchParams(location.search);
+const kinds={maps:'Карты',chart:'Статистические графики',diagram:'Схемы и иллюстрации',interactive:'Интерактивные истории',dashboard:'Дашборды',game:'Игры',video:'Видео',print:'Печатные издания',text:'Статьи',analysis:'Исследования'};
+let kind=Object.hasOwn(kinds,params.get('viz'))?params.get('viz'):'',economy=params.get('theme')==='econ';
 let brand=params.get('brand')||'',format=params.get('format')||'',query=(params.get('q')||'').slice(0,100),list=params.get('view')==='list';
 if(!groups.some(([,g])=>g.includes(brand)))brand='';
 if(!formats.includes(format))format='';
@@ -34,7 +36,7 @@ search.value=query;
 function address(project){
   const u=new URL(location.href);
   u.search='';u.hash='';
-  for(const [key,val] of Object.entries({brand,format,q:query,view:list?'list':'',limit:limit>12?limit:0,project}))if(val)u.searchParams.set(key,val);
+  for(const [key,val] of Object.entries({brand,format,viz:kind,theme:economy?'econ':'',q:query,view:list?'list':'',limit:limit>12?limit:0,project}))if(val)u.searchParams.set(key,val);
   return u;
 }
 function goTop(){here.scrollIntoView({block:'start',behavior:'instant'})}
@@ -50,17 +52,22 @@ function tile(a){
   const cls=many?'sequence '+(a.id==='magazine'?'book':''):a.ratio>1.3&&a.ratio<1.88?'land':a.ratio>1.9?'':'poster';
   const visual=a.images.slice(0,many?2:1).map((src,i)=>'<img src="'+src+'.webp" loading="lazy" decoding="async" alt="">').join('');
   const meta=a.views?metric(a):'<i>·</i><span class="result-format">'+label(a)+'</span>';
-  return '<a class="work" href="?project='+a.id+'" data-open="'+a.id+'"><div class="visual '+cls+'" style="--mat:'+(specials[a.id]||mats[a.brand]||'#e4e0e6')+'">'+visual+'</div><div class="eyebrow">'+esc(a.brand)+meta+'</div><h3>'+esc(a.title)+'</h3></a>';
+  return '<a class="work" href="'+projectURL(a.id)+'" data-open="'+a.id+'"><div class="visual '+cls+'" style="--mat:'+(specials[a.id]||mats[a.brand]||'#e4e0e6')+'">'+visual+'</div><div class="eyebrow">'+esc(a.brand)+meta+'</div><h3>'+esc(a.title)+'</h3></a>';
 }
 function row(a){
-  return '<a class="work row" href="?project='+a.id+'" data-open="'+a.id+'"><span>'+esc(a.brand)+'</span><h3>'+esc(a.title)+'</h3><span class="row-kind">'+(a.views?metric(a):label(a))+'</span>'+icon('arrow')+'</a>';
+  return '<a class="work row" href="'+projectURL(a.id)+'" data-open="'+a.id+'"><span>'+esc(a.brand)+'</span><h3>'+esc(a.title)+'</h3><span class="row-kind">'+(a.views?metric(a):label(a))+'</span>'+icon('arrow')+'</a>';
 }
+const kp=$('#display-kind'),econ=$('#econ');
+kp.innerHTML=option('','Тип визуализации')+Object.entries(kinds).map(([v,n])=>option(v,n)).join('');
+kp.onchange=()=>{kind=kp.value;limit=12;render();goTop()};
+econ.onclick=()=>{economy=!economy;limit=12;render();goTop()};
 function render(save=true){
+  kp.value=kind;econ.setAttribute('aria-pressed',String(economy));
   filter.value=brand;formatPicker.value=format;
   for(const e of $$('.brand'))e.setAttribute('aria-pressed',String(brand===e.dataset.filter));
   const words=fold(query).split(' ');
-  results=WORKS.filter(a=>includesBrand(a,brand)&&(!format||a.type===format)&&words.every(q=>a.terms.includes(q)));
-  const videoMode=format==='Видео'||brand==='TikTok'||brand==='Instagram*';
+  results=WORKS.filter(a=>includesBrand(a,brand)&&(!kind||a.tags.includes(kind))&&(!economy||a.tags.includes("econ"))&&(!format||a.type===format)&&words.every(q=>a.terms.includes(q)));
+  const videoMode=kind==='video'||format==='Видео'||brand==='TikTok'||brand==='Instagram*';
   if(videoMode)results.sort((a,b)=>(b.views||0)-(a.views||0));
   const visible=results.slice(0,limit);
   const clips=visible.filter(a=>!list&&videoMode&&a.views);
@@ -68,8 +75,8 @@ function render(save=true){
   $('#gallery').innerHTML=(clips.length?'<div class="tiles clips">'+clips.map(tile).join('')+'</div>':'')+(tiles.length?'<div class="tiles">'+tiles.map(tile).join('')+'</div>':'')+(rows.length?'<div class="rows">'+rows.map(row).join('')+'</div>':'');
   $('#count').textContent=results.length;
   $('#clear').hidden=!query;
-  $('.scope').hidden=!(brand||format||query);
-  $('#scope-name').textContent=[brand,format,query?'Поиск':''].filter(Boolean).join(' / ');
+  $('.scope').hidden=!(brand||format||query||kind||economy);
+  $('#scope-name').textContent=[brand,format,kinds[kind],economy?'Экономика и бизнес':'',query?'Поиск':''].filter(Boolean).join(' / ');
   $('#empty').hidden=results.length!==0;
   $('.more').hidden=visible.length>=results.length;
   $('#show-all').hidden=results.length-visible.length<=12;
@@ -86,7 +93,7 @@ filter.onchange=()=>choose(filter.value,format);
 formatPicker.onchange=()=>choose(brand,formatPicker.value);
 search.oninput=()=>{query=search.value;limit=12;render()};
 $('#clear').onclick=()=>{query=search.value='';render();search.focus()};
-for(const btn of $$('.reset'))btn.onclick=()=>{query=search.value='';choose('','')};
+for(const btn of $$('.reset'))btn.onclick=()=>{kind='';economy=false;query=search.value='';choose('','')};
 $('#grid-btn').onclick=()=>{list=false;render()};
 $('#list-btn').onclick=()=>{list=true;render()};
 function grow(n){
@@ -112,7 +119,7 @@ function image(i){
   $('.enlarged').scrollTo(0,0);
   if(n>1){const next=new Image();next.src=images[(page+1)%n]+'.webp'}
 }
-const projectURL=id=>{const u=new URL(location.href);u.search='';u.hash='';u.searchParams.set('project',id);return u.href};
+const projectURL=id=>new URL(id==='coffee-lab'?'coffee/':'p-'+id+'.html',location.href).href;
 function display(a){
   current=a;
   const i=sequence.indexOf(a);
@@ -127,6 +134,8 @@ function display(a){
   $('#sources').innerHTML=a.links.map(([text,url])=>a.pages
     ?'<a href="'+esc(url)+'" download="'+esc(url)+'">'+esc(text)+'<span>9,8 МБ '+icon('download')+'</span></a>'
     :'<a href="'+esc(url)+'" target="_blank" rel="noopener">'+esc(text)+icon('out')+'</a>').join('');
+  const selection=['spief-locals','shift','sky','magazine','arctic','dodo'];
+  if(a.id!=='coffee-lab')$('#sources').insertAdjacentHTML('beforeend','<a class="go-case" href="'+projectURL(a.id)+'">'+(a.pages?'Читать журнал и смотреть развороты':a.views?'Видео и источники':selection.includes(a.id)?'Как я работала над проектом':'Страница работы')+icon('arrow')+'</a>');
   $('#footnote').hidden=a.brand!=='Instagram*';
   $('#footnote').textContent=$('footer small').textContent;
   $('#share span').textContent='Скопировать ссылку';
@@ -214,4 +223,4 @@ $('#share').onclick=async()=>{
 };
 render(false);
 if(catalogue.has(params.get('project')))openProject(params.get('project'),false);
-else if(!location.hash&&(brand||query||format||list))requestAnimationFrame(goTop);
+else if(!location.hash&&(brand||query||format||list||kind||economy))requestAnimationFrame(goTop);
