@@ -13,7 +13,7 @@ body{overflow-wrap:break-word}p,h3{text-wrap:pretty}h1{text-wrap:balance}main em
 .affiliations a{text-align:center;display:grid;gap:10px;justify-items:center;align-content:start}
 .brandmark{display:flex;align-items:center;justify-content:center;height:45px;width:100%;filter:grayscale(1);transition:filter .25s ease}
 .affiliations a:hover .brandmark{filter:none}.brandmark img{width:min(100%,140px);max-height:58px;object-fit:contain}
-.bm-dodo img,.bm-pora img{width:102px}.bm-ria img{width:178px}.bm-sber img{filter:invert(1) contrast(2);mix-blend-mode:multiply}.affiliations span{font-size:14px;letter-spacing:-.02em;color:#55515e}
+.bm-dodo img,.bm-pora img{width:102px}.bm-ria img{width:178px}.bm-sber{filter:grayscale(1) brightness(.46)}.affiliations a:focus-visible .bm-sber{filter:none}.affiliations span{font-size:14px;letter-spacing:-.02em;color:#55515e}
 .measure,.results-list{display:grid;grid-template-columns:repeat(4,1fr);gap:3vw;padding:clamp(24px,2.4vw,36px) 0;border-bottom:1px solid var(--ink)}
 .measure a,.results-list a,.views-totals>div{display:flex;flex-direction:column;gap:10px}
 .measure strong,.results-list strong,.views-totals strong,.sum{font-size:clamp(31px,3.8vw,60px);letter-spacing:-.063em;font-weight:570;line-height:1.04;color:var(--purple)}
@@ -89,6 +89,11 @@ figcaption,.fineprint{font-size:clamp(14px,1.08vw,17px);margin-top:13px;color:#5
 .compute{background:var(--soft);padding:clamp(22px,3.25vw,52px);align-items:center}
 .compute input{display:block;width:100%;accent-color:var(--purple);margin:13px 0}.compute label{display:block;margin:28px 0 0;font-weight:500}.compute output{float:right;font-size:19px;color:var(--purple)}.compute p,.math{margin-top:12px;color:#514e5b}.sum{display:block;margin-top:13px}
 .cv-row{grid-template-columns:25% minmax(0,1fr)}.timeline{grid-template-columns:23% minmax(0,1fr);gap:4%}.timeline+.timeline{margin-top:32px;padding-top:32px;border-top:1px solid var(--rule)}
+.career .timeline,.career .cv-row{align-items:baseline}
+.career .timeline>span{line-height:1.4;text-wrap:balance}
+.career .timeline>div,.career .cv-row>div{min-width:0}
+.career .timeline .siblings:empty{display:none}
+.career .timeline .lining{overflow-wrap:anywhere}
 .timeline h3,.phase h3{font-size:clamp(23px,2.05vw,32px)}.timeline p,.phase p{margin-top:12px}.siblings{margin-top:17px}
 .results-list{border-bottom:0}.results-list strong{font-size:clamp(33px,3.4vw,51px)}
 .certificate{position:relative;aspect-ratio:4/3;width:100%;margin-bottom:5vw}.certificate img{position:absolute;top:50%;left:50%;width:75%;max-width:none;transform:translate(-50%,-50%) rotate(-90deg)}
