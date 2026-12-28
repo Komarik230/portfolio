@@ -39,23 +39,33 @@ function address(project){
 }
 function goTop(){here.scrollIntoView({block:'start',behavior:'instant'})}
 function label(a){return single[a.type]||a.type}
+function views(n){
+  return n>=10000?(n/1000).toLocaleString('ru-RU',{maximumFractionDigits:1})+' тыс.':String(n).replace(/(\d)(?=\d{3}$)/,'$1 ');
+}
+function metric(a){
+  return '<span class="views" aria-label="'+views(a.views)+' просмотров">'+icon('play')+views(a.views)+'</span>';
+}
 function tile(a){
-  const many=a.images.length>1&&a.ratio<.94;
+  const many=!a.views&&a.images.length>1&&a.ratio<.94;
   const cls=many?'sequence '+(a.id==='magazine'?'book':''):a.ratio>1.3&&a.ratio<1.88?'land':a.ratio>1.9?'':'poster';
   const visual=a.images.slice(0,many?2:1).map((src,i)=>'<img src="'+src+'.webp" loading="lazy" decoding="async" alt="">').join('');
-  return '<a class="work" href="?project='+a.id+'" data-open="'+a.id+'"><div class="visual '+cls+'" style="--mat:'+(specials[a.id]||mats[a.brand]||'#e4e0e6')+'">'+visual+'</div><div class="eyebrow">'+esc(a.brand)+'<i>·</i><span class="result-format">'+label(a)+'</span></div><h3>'+esc(a.title)+'</h3></a>';
+  const meta=a.views?metric(a):'<i>·</i><span class="result-format">'+label(a)+'</span>';
+  return '<a class="work" href="?project='+a.id+'" data-open="'+a.id+'"><div class="visual '+cls+'" style="--mat:'+(specials[a.id]||mats[a.brand]||'#e4e0e6')+'">'+visual+'</div><div class="eyebrow">'+esc(a.brand)+meta+'</div><h3>'+esc(a.title)+'</h3></a>';
 }
 function row(a){
-  return '<a class="work row" href="?project='+a.id+'" data-open="'+a.id+'"><span>'+esc(a.brand)+'</span><h3>'+esc(a.title)+'</h3><span class="row-kind">'+label(a)+'</span>'+icon('arrow')+'</a>';
+  return '<a class="work row" href="?project='+a.id+'" data-open="'+a.id+'"><span>'+esc(a.brand)+'</span><h3>'+esc(a.title)+'</h3><span class="row-kind">'+(a.views?metric(a):label(a))+'</span>'+icon('arrow')+'</a>';
 }
 function render(save=true){
   filter.value=brand;formatPicker.value=format;
   for(const e of $$('.brand'))e.setAttribute('aria-pressed',String(brand===e.dataset.filter));
   const words=fold(query).split(' ');
   results=WORKS.filter(a=>includesBrand(a,brand)&&(!format||a.type===format)&&words.every(q=>a.terms.includes(q)));
+  const videoMode=format==='Видео'||brand==='TikTok'||brand==='Instagram*';
+  if(videoMode)results.sort((a,b)=>(b.views||0)-(a.views||0));
   const visible=results.slice(0,limit);
-  const tiles=visible.filter(a=>!list&&a.images.length), rows=visible.filter(a=>list||!a.images.length);
-  $('#gallery').innerHTML=(tiles.length?'<div class="tiles">'+tiles.map(tile).join('')+'</div>':'')+(rows.length?'<div class="rows">'+rows.map(row).join('')+'</div>':'');
+  const clips=visible.filter(a=>!list&&videoMode&&a.views);
+  const tiles=visible.filter(a=>!list&&a.images.length&&!(videoMode&&a.views)), rows=visible.filter(a=>list||!a.images.length);
+  $('#gallery').innerHTML=(clips.length?'<div class="tiles clips">'+clips.map(tile).join('')+'</div>':'')+(tiles.length?'<div class="tiles">'+tiles.map(tile).join('')+'</div>':'')+(rows.length?'<div class="rows">'+rows.map(row).join('')+'</div>':'');
   $('#count').textContent=results.length;
   $('#clear').hidden=!query;
   $('.scope').hidden=!(brand||format||query);
@@ -92,9 +102,10 @@ function image(i){
   detail.classList.toggle('no-image',!n);
   if(!n)return;
   page=(i+n)%n;
+  if(current.pages)$('#issue-page').value=String(page);
   const src=images[page]+'.webp';
   for(const img of [$('#image'),$('.enlarged img')]){
-    img.src=src;img.alt=current.title+(n>1?' · '+(page+1)+' из '+n:'');
+    img.src=src;img.alt=(current.id==='growing-up'&&page===1?'Съехать от мамы на первую зарплату':current.title)+(n>1?' · '+(page+1)+' из '+n:'')+(current.pages?' · '+current.pages[page]:'');
   }
   for(const p of $$('.pager')){p.hidden=n<2;p.querySelector('.pages').textContent=(page+1)+' / '+n}
   $('.enlarged').classList.remove('big');
@@ -108,8 +119,14 @@ function display(a){
   $('#case-index').textContent=(i+1)+' / '+sequence.length;
   $('#byline').textContent=a.brand+'  /  '+label(a);
   $('#detail-title').textContent=a.title;
+  $('#view-total').hidden=!a.views;
+  $('#view-total').textContent=a.views?views(a.views)+' просмотров на 28 декабря 2026 года':'';
+  $('#issue').hidden=!a.pages;
+  $('#issue-page').innerHTML=a.pages?a.pages.map((title,i)=>option(i,String(i+1).padStart(2,'0')+'  ·  '+title)).join(''):'';
   $('#description').textContent=a.desc.replace(/(\d)-(го|м|е|й)(?![а-я])/g,'$1‑$2').replace(/(^|\s)(в|во|к|с|от|по|у|из|на|и|о|за|а) /gi,'$1$2\u00a0');
-  $('#sources').innerHTML=a.links.map(([text,url])=>'<a href="'+esc(url)+'" target="_blank" rel="noopener">'+esc(text)+icon('out')+'</a>').join('');
+  $('#sources').innerHTML=a.links.map(([text,url])=>a.pages
+    ?'<a href="'+esc(url)+'" download="'+esc(url)+'">'+esc(text)+'<span>9,8 МБ '+icon('download')+'</span></a>'
+    :'<a href="'+esc(url)+'" target="_blank" rel="noopener">'+esc(text)+icon('out')+'</a>').join('');
   $('#footnote').hidden=a.brand!=='Instagram*';
   $('#footnote').textContent=$('footer small').textContent;
   $('#share span').textContent='Скопировать ссылку';
@@ -170,15 +187,23 @@ $('.enlarged').onclick=e=>{
   el.scrollTo(e.target.clientWidth*x-e.clientX,e.target.clientHeight*y-e.clientY+32);
 };
 for(const b of $$('[data-step]'))b.onclick=()=>image(page+Number(b.dataset.step));
+$('#issue-page').onchange=e=>image(Number(e.target.value));
 document.addEventListener('keydown',e=>{
-  if(!detail.open||!['ArrowLeft','ArrowRight'].includes(e.key)||$('.enlarged').classList.contains('big')&&full.open)return;
+  if(!detail.open||e.target.tagName==='SELECT'||!['ArrowLeft','ArrowRight'].includes(e.key)||$('.enlarged').classList.contains('big')&&full.open)return;
   const step=e.key==='ArrowRight'?1:-1;
   if(current.images.length>1)image(page+step);
   else if(!full.open)change(step);
 });
-let x0,y0;
-$('.art').addEventListener('touchstart',e=>{x0=e.touches[0].clientX;y0=e.touches[0].clientY},{passive:true});
-$('.art').addEventListener('touchend',e=>{const dx=e.changedTouches[0].clientX-x0,dy=e.changedTouches[0].clientY-y0;if(Math.abs(dx)>55&&Math.abs(dy)<35&&current?.images.length>1)image(page+(dx<0?1:-1))},{passive:true});
+for(const area of [$('.art'),$('.enlarged')]){
+  let start;
+  area.addEventListener('touchstart',e=>{start=e.touches.length===1?e.touches[0]:null},{passive:true});
+  area.addEventListener('touchend',e=>{
+    if(!start||area.classList.contains('big')||!current||current.images.length<2)return;
+    const dx=e.changedTouches[0].clientX-start.clientX,dy=e.changedTouches[0].clientY-start.clientY;
+    start=null;
+    if(Math.abs(dx)>55&&Math.abs(dy)<35)image(page+(dx<0?1:-1));
+  },{passive:true});
+}
 $('#share').onclick=async()=>{
   const u=projectURL(current.id);
   try{

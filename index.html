@@ -14,14 +14,16 @@
   <link rel="icon" href="icon.svg" type="image/svg+xml">
   <link rel="preload" href="playfair-italic.ttf" as="font" type="font/ttf" crossorigin>
   <link rel="preload" href="golos-text-cyrillic-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="style.css">
-  <script defer src="works.js"></script>
-  <script defer src="app.js"></script>
+  <link rel="stylesheet" href="style.css?v=13">
+  <script defer src="works.js?v=13"></script>
+  <script defer src="app.js?v=13"></script>
 </head>
 <body id="top">
   <a class="skip" href="#works">Перейти к работам</a>
   <svg class="defs" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
     <symbol id="out" viewBox="0 0 24 24"><path d="M5 19 19 5M5 5h14v14"/></symbol>
+    <symbol id="download" viewBox="0 0 24 24"><path d="M12 2v13m-5-5 5 5 5-5M4 16v5h16v-5"/></symbol>
+    <symbol id="play" viewBox="0 0 24 24"><path d="M6 3.5v17L20 12z"/></symbol>
     <symbol id="close" viewBox="0 0 24 24"><path d="m5 5 14 14M5 19 19 5"/></symbol>
     <symbol id="down" viewBox="0 0 24 24"><path d="m5 9 7 7 7-7"/></symbol>
     <symbol id="arrow" viewBox="0 0 24 24"><path d="M3 12h18m-8-8 8 8-8 8"/></symbol>
@@ -120,7 +122,11 @@
         <button id="expand" aria-label="Увеличить изображение"><img id="image" alt=""><span><svg><use href="#zoom"/></svg></span></button>
         <div class="pager"><button data-step="-1" aria-label="Предыдущее изображение"><svg><use href="#arrow"/></svg></button><span class="pages" aria-live="polite"></span><button data-step="1" aria-label="Следующее изображение"><svg><use href="#arrow"/></svg></button></div>
       </div>
-      <div class="story"><p id="byline"></p><h2 id="detail-title"></h2><p id="description"></p><div id="sources"></div><small id="footnote" hidden></small></div>
+      <div class="story"><p id="byline"></p><h2 id="detail-title"></h2>
+        <p id="view-total" hidden></p><p id="description"></p>
+        <label id="issue" class="picker" hidden><select id="issue-page" aria-label="Перейти на страницу журнала"></select><svg><use href="#down"/></svg></label>
+        <div id="sources"></div><small id="footnote" hidden></small>
+      </div>
     </div>
     <div class="case-tail"><button id="prev"><svg><use href="#arrow"/></svg>Предыдущая</button><button id="next">Следующая работа <svg><use href="#arrow"/></svg></button></div>
   </dialog>
