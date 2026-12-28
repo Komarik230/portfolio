@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="ru"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Как я работаю — Ульяна Авлеева</title><meta name="description" content="От данных СберИндекса до расчёта смены для кофейни. Код, проверки и публикации.">
+<link rel="canonical" href="https://komarik230.github.io/portfolio/process.html">
+<meta property="og:url" content="https://komarik230.github.io/portfolio/process.html">
+<meta property="og:title" content="Как я работаю — Ульяна Авлеева"><meta property="og:description" content="От данных СберИндекса до расчёта смены для кофейни. Код, проверки и публикации.">
+<meta property="og:image" content="https://komarik230.github.io/portfolio/share-shift.jpg"><meta property="og:image:alt" content="Как я работаю — Ульяна Авлеева">
+<meta property="og:locale" content="ru_RU"><meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image"><meta name="theme-color" content="#faf9f6">
+<link rel="icon" type="image/svg+xml" href="icon.svg"><link rel="preload" href="golos-text-cyrillic-wght-normal.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="playfair-italic.ttf" as="font" type="font/ttf" crossorigin>
+<link rel="stylesheet" href="style.css?v=15"><link rel="stylesheet" href="edition.css?v=15">
+<script src="works.js?v=15" defer></script><script src="edition.js?v=15" defer></script>
+
+</head><body id="top" class="method" ><a href="#content" class="skip">Перейти к содержанию</a><svg class="defs" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="out" viewBox="0 0 24 24"><path d="M5 19 19 5M5 5h14v14"/></symbol>
+    <symbol id="download" viewBox="0 0 24 24"><path d="M12 2v13m-5-5 5 5 5-5M4 16v5h16v-5"/></symbol>
+    <symbol id="play" viewBox="0 0 24 24"><path d="M6 3.5v17L20 12z"/></symbol>
+    <symbol id="close" viewBox="0 0 24 24"><path d="m5 5 14 14M5 19 19 5"/></symbol>
+    <symbol id="down" viewBox="0 0 24 24"><path d="m5 9 7 7 7-7"/></symbol>
+    <symbol id="arrow" viewBox="0 0 24 24"><path d="M3 12h18m-8-8 8 8-8 8"/></symbol>
+    <symbol id="lens" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="7.5"/><path d="m16 16 6 6"/></symbol>
+    <symbol id="grid" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M2 2h8.5v8.5H2zm11.5 0H22v8.5h-8.5zM2 13.5h8.5V22H2zm11.5 0H22V22h-8.5z"/></symbol>
+    <symbol id="list" viewBox="0 0 24 24"><path d="M2 5h20M2 12h20M2 19h20"/></symbol>
+    <symbol id="zoom" viewBox="0 0 24 24"><path d="M3 10V3h7M3 14v7h7m4-18h7v7m-7 11h7v-7"/></symbol>
+    <symbol id="link" viewBox="0 0 24 24"><path d="m10 14 4-4M7.5 11 5 13.5a4 4 0 0 0 5.5 5.8l3.2-3.1M16 13l3-3a4 4 0 0 0-5.7-5.7L10 7.5"/></symbol>
+  </svg>
+  <header class="mast wrap"><a class="logo" href="index.html" aria-label="Ульяна Авлеева, главная">УА<span>.</span></a><nav aria-label="Основная навигация"><a href="index.html#featured">Избранное</a><a href="index.html#works">Все работы</a><a href="about.html">Обо мне</a></nav><a class="write" href="#contact">Контакты</a></header>
+<main id="content"><section class="making wrap" id="process"><h1>Как я <em>работаю</em></h1>
+ <p class="standfirst">Как из данных о Петербургском экономическом форуме вырос калькулятор для владельцев кофеен.</p>
+ <div class="process-grid">
+ <div><div class="phase"><span>01</span><div><h3>Вопрос</h3><p>Во время ПМЭФ чек в дорогих ресторанах вырос. Хватит ли выручки на дополнительного сотрудника, если гостей тоже станет больше?</p></div></div>
+ <div class="phase"><span>02</span><div><h3>Данные</h3><p>Для исследования СберИндекса я сравнила траты местных жителей, гостей города и участников форума. Чеки позволяют увидеть оплаченные покупки. Сколько человек ушли из очереди, мы по ним не узнаем.</p></div></div>
+ <div class="phase"><span>03</span><div><h3>Проверка</h3><p>Для модели понадобились другие данные. Число заказов задаётся в штуках за смену, затраты — в рублях. Модель отсеивает дробные заказы, отрицательный спрос и нулевую маржу.</p></div></div></div>
+ <figure><a href="p-spief-restaurants.html"><img loading="lazy" decoding="async" src="spief-restaurants.webp" alt="Средний чек на ПМЭФ и в остальные дни июня"></a><figcaption>СберИндекс · Июнь 2025 года. График из публикации.</figcaption></figure>
+ </div>
+ <div class="process-grid reverse">
+ <div><pre><code>const base = Math.min(demand, spare);
+const served = Math.min(demand - base, capacity);</code></pre><div class="table-rail"><table><caption>Шесть проверок из проекта, условные данные</caption><thead><tr><th>Спрос</th><th>Свои</th><th>Второй</th><th>Упущено</th><th>Итог, ₽</th></tr></thead><tbody><tr><th scope="row">27</th><td>12</td><td>15</td><td>0</td><td>−1 500</td></tr><tr><th scope="row">31</th><td>12</td><td>19</td><td>0</td><td>−300</td></tr><tr><th scope="row">32</th><td>12</td><td>20</td><td>0</td><td>0</td></tr><tr><th scope="row">33</th><td>12</td><td>21</td><td>0</td><td>+300</td></tr><tr><th scope="row">35</th><td>12</td><td>23</td><td>0</td><td>+900</td></tr><tr><th scope="row">45</th><td>12</td><td>30</td><td>3</td><td>+3 000</td></tr></tbody></table></div>
+ <p class="fineprint">«Свои» — резерв обычной смены. «Второй» — заказы, принятые благодаря дополнительному бариста. <a href="https://github.com/Komarik230/one-more-shift/blob/main/model.js" class="lining" target="_blank" rel="noopener">Код модели</a> · <a href="https://github.com/Komarik230/one-more-shift/blob/main/model.test.cjs" class="lining" target="_blank" rel="noopener">Тесты</a></p></div>
+ <div><div class="phase"><span>04</span><div><h3>Анализ</h3><p>Сначала вычитаю из дополнительного спроса запас команды. Дальше проверяю, сколько заказов физически успеет принять второй бариста. При марже 300 ₽ и смене за 6 000 ₽ ему надо принять хотя бы 20 заказов.</p></div></div>
+ <div class="phase"><span>05</span><div><h3>Визуализация</h3><p>Вместо одного прогноза в калькуляторе можно менять спрос и сравнивать сценарии. Если команда справится с 12 заказами, а второй бариста — с 30, смена окупится при 32 новых заказах.</p></div></div>
+ <div class="phase"><span>06</span><div><h3>Редактура</h3><p>Уточняю в подписях, когда речь о дополнительных заказах, а когда — о всех покупках. На одном заказе выше и ниже порога проверяю, что меняется знак результата.</p></div></div></div>
+ </div>
+ <div class="process-grid"><div><div class="phase"><span>07</span><div><h3>Публикация</h3><p>Для владельца кофейни собрала отдельную страницу. Там можно ввести свои значения и посмотреть, при каких условиях дополнительная смена перестанет окупаться.</p></div></div>
+ <div class="phase"><span>08</span><div><h3>Другие форматы</h3><p>Тему экономики кофе продолжила в других работах. Для НСД я сравнила выручку кофеен в районах Москвы. В TikTok разобрала цену одного капучино с точки зрения покупателя.</p></div></div>
+ <p class="siblings"><a href="p-shift.html" class="lining">Калькулятор</a> <a href="p-coffee.html" class="lining">Карта НСД</a> <a href="p-tiktok.html" class="lining">Ролик</a></p></div>
+ <figure><a href="p-shift.html"><img loading="lazy" decoding="async" src="shift.webp" alt="Авторский прототип калькулятора для владельца кофейни"></a><figcaption>«Ещё одна смена» · Рабочий прототип с условными значениями.</figcaption></figure></div></section></main><nav class="wrap edition-nav" aria-label="Подборки по направлениям"><a href="analytics/" class="lining">Аналитика</a><a href="dataviz/" class="lining">Визуализация</a><a href="media/" class="lining">Медиа и видео</a><a href="process.html" class="lining">Как я работаю</a></nav><footer id="contact"><div class="wrap">
+    <div class="footer-head"><h2>На <em>связи</em></h2><a href="#top">Наверх <svg><use href="#arrow"/></svg></a></div>
+    <div class="contacts">
+      <a href="mailto:ulianaavleeva@yandex.ru">ulianaavleeva@yandex.ru <svg><use href="#out"/></svg></a>
+      <a href="https://t.me/uavleeva" target="_blank" rel="noopener">Telegram <svg><use href="#out"/></svg></a>
+      <a href="https://github.com/Komarik230" target="_blank" rel="noopener">GitHub <svg><use href="#out"/></svg></a>
+      <a href="resume.pdf" download>Резюме в PDF</a>
+    </div>
+    <small>* Instagram принадлежит Meta Platforms Inc., деятельность которой по реализации Instagram и Facebook запрещена в России как экстремистская.</small>
+  </div></footer>
+  </body></html>
