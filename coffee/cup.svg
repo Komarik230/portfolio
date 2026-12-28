@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="980" height="880" viewBox="0 0 490 440" role="img" aria-labelledby="picture-title">
+          <title id="picture-title">В базовом сценарии за день нужно продать 60 чашек, чтобы покрыть текущие расходы</title>
+          <g transform="rotate(-16 240 220)">
+            <ellipse cx="227" cy="228" rx="211" ry="206" fill="#e1d8ff"/>
+            <ellipse cx="227" cy="228" rx="193" ry="188" fill="none" stroke="#afa1d6" stroke-width="1.5"/>
+            <ellipse cx="205" cy="245" rx="151" ry="147" fill="#a38edc"/>
+            <path d="M325 185H413a47 47 0 0 1 0 94H325z" fill="#191820"/>
+            <path d="M325 178H414a45 45 0 0 1 0 90H325z" fill="#6835db" stroke="#191820" stroke-width="3"/>
+            <path d="M355 200H413a22 22 0 0 1 0 44H355z" fill="#e1d8ff" stroke="#191820" stroke-width="3"/>
+            <circle cx="216" cy="224" r="151" fill="#191820"/>
+            <circle cx="225" cy="215" r="151" fill="#6636d9" stroke="#191820" stroke-width="3"/>
+            <circle cx="225" cy="215" r="134" fill="#241b25" stroke="#fbf8f2" stroke-width="4"/>
+            <circle cx="225" cy="215" r="126" fill="none" stroke="#b48560" stroke-width="4" stroke-dasharray="270 13 40 4 200 15 90 60 100 8"/>
+            <g fill="#e5b282">
+              <circle cx="125" cy="171" r="5"/><circle cx="131" cy="160" r="2"/><circle cx="118" cy="185" r="2.6"/>
+              <circle cx="326" cy="260" r="4"/><circle cx="317" cy="265" r="2"/><circle cx="231" cy="330" r="2.2"/>
+            </g>
+          </g>
+          <g text-anchor="middle" fill="#faf9f6">
+            <text x="226" y="238" font-family="Arial, Helvetica, sans-serif" font-size="134" font-weight="bold" letter-spacing="-8">60</text>
+            <text x="226" y="273" font-family="Arial, Helvetica, sans-serif" font-size="23" font-weight="500" letter-spacing="-0.6">чашек в день</text>
+          </g>
+        </svg>
